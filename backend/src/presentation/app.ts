@@ -11,9 +11,14 @@ import licenseRoutes from "./routes/licenseRoutes";
 import storageRoutes from "./routes/storageRoutes";
 import spareRoutes from "./routes/spareRoutes";
 import procurementRoutes from "./routes/procurementRoutes";
+import receivingRoutes from "./routes/receivingRoutes";
+import rfqRoutes from "./routes/rfqRoutes";
+import { procurementScope } from "./middlewares/procurementScope";
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
+app.use(procurementScope);
+app.use("/api", rfqRoutes);
 
 const swaggerSpec = swaggerJSDoc({
   definition: {
@@ -38,4 +43,5 @@ app.use("/api", licenseRoutes);
 app.use("/api", storageRoutes);
 app.use("/api", spareRoutes);
 app.use("/api", procurementRoutes);
+app.use("/api", receivingRoutes);
 export default app;

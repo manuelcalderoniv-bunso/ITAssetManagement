@@ -86,11 +86,11 @@ export default function QuickSearch({ pages }) {
             listStyle: "none",
             margin: 0,
             padding: 4,
-            background: "#fff",
-            color: "#0f172a",
-            border: "1px solid #e2e8f0",
+            background: "var(--surface-2)",
+            color: "var(--ink)",
+            border: "1px solid var(--line)",
             borderRadius: 10,
-            boxShadow: "0 12px 32px rgba(15,23,42,0.18)",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.5)",
             zIndex: 1100,
             minWidth: 260,
           }}
@@ -113,7 +113,7 @@ export default function QuickSearch({ pages }) {
                     padding: "8px 10px",
                     fontSize: 13.5,
                     cursor: "pointer",
-                    background: i === active ? "#eff6ff" : "transparent",
+                    background: i === active ? "rgba(37, 99, 235, 0.22)" : "transparent",
                     color: "inherit",
                   }}
                 >

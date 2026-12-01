@@ -80,19 +80,19 @@ export default function NotificationBell() {
             maxWidth: "90vw",
             maxHeight: 440,
             overflowY: "auto",
-            background: "#fff",
-            color: "#0f172a",
-            border: "1px solid #e2e8f0",
+            background: "var(--surface-2)",
+            color: "var(--ink)",
+            border: "1px solid var(--line)",
             borderRadius: 12,
-            boxShadow: "0 12px 32px rgba(15,23,42,0.18)",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.5)",
             zIndex: 1100,
           }}
         >
-          <div style={{ padding: "12px 14px", borderBottom: "1px solid #e2e8f0", fontWeight: 700 }}>
+          <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--line)", fontWeight: 700 }}>
             Notifications
           </div>
           {items.length === 0 ? (
-            <div style={{ padding: 18, fontSize: 13.5, color: "#15803d" }}>✓ You are all caught up.</div>
+            <div style={{ padding: 18, fontSize: 13.5, color: "#4ade80" }}>✓ You are all caught up.</div>
           ) : (
             <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
               {items.map((n) => (
@@ -110,7 +110,7 @@ export default function NotificationBell() {
                       textAlign: "left",
                       background: "transparent",
                       border: "none",
-                      borderBottom: "1px solid #f1f5f9",
+                      borderBottom: "1px solid var(--line)",
                       padding: "11px 14px",
                       cursor: "pointer",
                       color: "inherit",

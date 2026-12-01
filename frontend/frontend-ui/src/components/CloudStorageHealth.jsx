@@ -71,7 +71,7 @@ export default function CloudStorageHealth({ storage }) {
       <div style={{ margin: "10px 0 6px", fontWeight: 700, fontSize: 16 }}>
         {primary.name}
         {primary.provider ? (
-          <span style={{ fontWeight: 400, fontSize: 12.5, color: "#64748b" }}>
+          <span style={{ fontWeight: 400, fontSize: 12.5, color: "#94a3b8" }}>
             {" "}
             · {primary.provider}
           </span>
@@ -87,13 +87,13 @@ export default function CloudStorageHealth({ storage }) {
           fontSize: 14,
         }}
       >
-        <dt style={{ color: "#64748b" }}>Used:</dt>
+        <dt style={{ color: "#94a3b8" }}>Used:</dt>
         <dd style={{ margin: 0, fontWeight: 700 }}>{fmtTb(primary.usedTb)}</dd>
-        <dt style={{ color: "#64748b" }}>Available:</dt>
+        <dt style={{ color: "#94a3b8" }}>Available:</dt>
         <dd style={{ margin: 0, fontWeight: 700 }}>{fmtTb(primary.availableTb)}</dd>
-        <dt style={{ color: "#64748b" }}>Overall Usage:</dt>
+        <dt style={{ color: "#94a3b8" }}>Overall Usage:</dt>
         <dd style={{ margin: 0, fontWeight: 700 }}>{fmtPct(primary.usagePct)}</dd>
-        <dt style={{ color: "#64748b" }}>Status:</dt>
+        <dt style={{ color: "#94a3b8" }}>Status:</dt>
         <dd style={{ margin: 0, fontWeight: 700, color: meta.color }}>{meta.label}</dd>
       </dl>
 
@@ -109,13 +109,13 @@ export default function CloudStorageHealth({ storage }) {
         {fmtTb(primary.capacityTb)}
       </div>
 
-      <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 10 }}>
+      <div style={{ fontSize: 12.5, color: "#94a3b8", marginTop: 10 }}>
         Last reading {timeAgo(primary.lastReadingMs)}
         {open > 0 ? ` · ${open} open alert${open === 1 ? "" : "s"}` : ""}
         {others > 0 ? ` · +${others} other service${others === 1 ? "" : "s"}` : ""}
       </div>
       {primary.stale ? (
-        <div style={{ fontSize: 12.5, color: "#b45309", marginTop: 4 }}>
+        <div style={{ fontSize: 12.5, color: "#fbbf24", marginTop: 4 }}>
           ⚠ This reading is {Math.floor(primary.ageDays)} days old. Record a new one to keep
           the status accurate.
         </div>

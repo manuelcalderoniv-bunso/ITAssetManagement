@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import { apiGet } from "../api/client";
 import { getUser } from "../hooks/useAuth";
 import PurchaseRequests from "./PurchaseRequests";
@@ -52,5 +52,27 @@ describe("PurchaseRequests", () => {
     apiGet.mockRejectedValue(new Error("GET /procurement/requests?status=all failed (401)"));
     render(<PurchaseRequests />);
     await waitFor(() => screen.getByText(/session has expired/i));
+  });
+
+  it("says the server is unreachable instead of a blank list", async () => {
+    getUser.mockReturnValue({ role: "Super Admin" });
+    apiGet.mockRejectedValue(new Error("Failed to fetch"));
+    render(<PurchaseRequests />);
+    await waitFor(() => screen.getByText(/cannot reach the server/i));
+    expect(screen.queryByText(/No purchase requests yet/)).toBeNull();
+  });
+
+  it("prints only the open requests as a For Purchase list", async () => {
+    getUser.mockReturnValue({ role: "IT Support" });
+    let html = "";
+    window.open = vi.fn(() => ({ document: { write: (h) => (html += h), close: vi.fn() }, focus: vi.fn(), print: vi.fn() }));
+    render(<PurchaseRequests />);
+    await waitFor(() => screen.getByText("PR-2026-00001"));
+    fireEvent.click(screen.getByRole("button", { name: "Print for purchase" }));
+    expect(window.open).toHaveBeenCalled();
+    expect(html).toContain("For Purchase");
+    expect(html).toContain("PR-2026-00001");
+    expect(html).not.toContain("PR-2026-00002");
+    expect(html).toContain("Approved by");
   });
 });

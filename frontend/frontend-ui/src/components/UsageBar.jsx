@@ -24,7 +24,7 @@ export default function UsageBar({ pct, warn, crit, color, height = 8 }) {
       aria-valuenow={Math.floor(w)}
       aria-valuemin={0}
       aria-valuemax={100}
-      style={{ position: "relative", height, background: "#e2e8f0", borderRadius: 999 }}
+      style={{ position: "relative", height, background: "var(--line)", borderRadius: 999 }}
     >
       <div style={{ height: "100%", width: `${w}%`, background: color, borderRadius: 999 }} />
       {tick(warn, "w")}

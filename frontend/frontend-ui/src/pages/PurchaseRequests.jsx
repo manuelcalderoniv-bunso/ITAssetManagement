@@ -38,6 +38,9 @@ const esc = (v) =>
   String(v ?? "—").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 function friendly(message = "") {
+  if (/failed to fetch|networkerror|load failed/i.test(message)) {
+    return "Cannot reach the server. Start the backend (npm run dev) and refresh.";
+  }
   if (/\(401\)/.test(message)) return "Your session has expired. Sign out and sign in again.";
   if (/\(403\)/.test(message)) return "Your role cannot open the Purchase Request Log.";
   if (/\(404\)|\(500\)/.test(message)) {
@@ -46,10 +49,32 @@ function friendly(message = "") {
   return message || "Something went wrong.";
 }
 
-// Printable request form in a new window. Returns false if the browser blocked it.
-function printRequest(r) {
-  const w = window.open("", "_blank", "width=820,height=900");
+const PRINT_CSS = `
+  body{font-family:Arial,sans-serif;padding:32px;color:#0f172a}
+  h1{font-size:20px;margin:0 0 4px}p{margin:0 0 18px;color:#64748b;font-size:13px}
+  table{border-collapse:collapse;width:100%}td,th{border:1px solid #cbd5e1;padding:7px 9px;font-size:13px;text-align:left}
+  th{background:#f1f5f9}.kv td:first-child{width:35%;background:#f1f5f9;font-weight:600}
+  .r{text-align:right}.total td{font-weight:700;background:#f8fafc}
+  .sig{display:flex;gap:40px;margin-top:60px}.sig div{flex:1;border-top:1px solid #0f172a;padding-top:6px;font-size:12px}
+`;
+
+// Opens a print window. Returns false if the browser blocked it.
+function openPrint(title, body) {
+  const w = window.open("", "_blank", "width=900,height=900");
   if (!w) return false;
+  w.document.write(
+    `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PRINT_CSS}</style></head><body>${body}</body></html>`
+  );
+  w.document.close();
+  w.focus();
+  w.print();
+  return true;
+}
+
+const HEADER = "<p>Dizon Farms Produce, Inc. · IT Department</p>";
+
+// One request as a printable form.
+function printRequest(r) {
   const rows = [
     ["PR No.", r.prNo], ["Status", r.status], ["Request date", r.requestedAt],
     ["Item", r.itemDescription], ["Item type", r.itemType], ["Quantity", r.qty],
@@ -57,23 +82,32 @@ function printRequest(r) {
     ["Vendor", r.vendor], ["Estimated cost", money(r.estCost)], ["Purpose", r.purpose],
     ["Date completed", r.completedAt], ["Cancel reason", r.cancelReason],
   ].filter(([, v]) => v !== null && v !== undefined && v !== "");
-  w.document.write(
-    `<!doctype html><html><head><title>${esc(r.prNo)}</title><style>
-      body{font-family:Arial,sans-serif;padding:32px;color:#0f172a}
-      h1{font-size:20px;margin:0 0 4px}p{margin:0 0 18px;color:#64748b;font-size:13px}
-      table{border-collapse:collapse;width:100%}td{border:1px solid #cbd5e1;padding:8px 10px;font-size:14px}
-      td:first-child{width:35%;background:#f1f5f9;font-weight:600}
-      .sig{display:flex;gap:40px;margin-top:60px}.sig div{flex:1;border-top:1px solid #0f172a;padding-top:6px;font-size:12px}
-    </style></head><body>
-      <h1>Purchase Request</h1><p>Dizon Farms Produce, Inc. · IT Department</p>
-      <table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
-      <div class="sig"><div>Requested by</div><div>Approved by</div></div>
-    </body></html>`
+  return openPrint(
+    r.prNo,
+    `<h1>Purchase Request</h1>${HEADER}
+     <table class="kv">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+     <div class="sig"><div>Requested by</div><div>Approved by</div></div>`
   );
-  w.document.close();
-  w.focus();
-  w.print();
-  return true;
+}
+
+// The open (New) requests as one "For Purchase" list. Est. cost is read as the cost of the whole request line.
+function printPurchaseList(list) {
+  const total = list.reduce((sum, r) => sum + (r.estCost ? Number(r.estCost) : 0), 0);
+  const body = list
+    .map(
+      (r) => `<tr><td>${esc(r.prNo)}</td><td>${esc(r.itemDescription)}</td><td class="r">${esc(r.qty)}</td>
+        <td>${esc(r.priority)}</td><td>${esc(r.requesterName)}</td><td>${esc(r.department)}</td>
+        <td>${esc(r.vendor)}</td><td class="r">${esc(money(r.estCost))}</td></tr>`
+    )
+    .join("");
+  return openPrint(
+    "For Purchase",
+    `<h1>For Purchase</h1>${HEADER}<p>Printed ${esc(todayStr())} · ${list.length} request${list.length === 1 ? "" : "s"}</p>
+     <table><thead><tr><th>PR No.</th><th>Item</th><th class="r">Qty</th><th>Priority</th><th>Requested by</th>
+       <th>Department</th><th>Vendor</th><th class="r">Est. cost</th></tr></thead>
+       <tbody>${body}<tr class="total"><td colspan="7" class="r">Total estimated cost</td><td class="r">${esc(money(total))}</td></tr></tbody></table>
+     <div class="sig"><div>Prepared by</div><div>Noted by</div><div>Approved by</div></div>`
+  );
 }
 
 export default function PurchaseRequests() {
@@ -208,8 +242,19 @@ export default function PurchaseRequests() {
     return act(`/procurement/requests/${r.id}/cancel`, { reason: reason.trim() });
   };
 
+  const BLOCKED = "The print window was blocked. Allow pop-ups for this site and try again.";
+
   const print = (r) => {
-    if (!printRequest(r)) setError("The print window was blocked. Allow pop-ups for this site and try again.");
+    if (!printRequest(r)) setError(BLOCKED);
+  };
+
+  const printForPurchase = () => {
+    const list = visible.filter((r) => r.status === "New");
+    if (list.length === 0) {
+      setError("There are no open requests to print.");
+      return;
+    }
+    if (!printPurchaseList(list)) setError(BLOCKED);
   };
 
   return (
@@ -247,6 +292,7 @@ export default function PurchaseRequests() {
           onChange={(e) => setSearch(e.target.value)}
         />
         <button className="btn-ghost" onClick={load}>Refresh</button>
+        <button className="btn-ghost" onClick={printForPurchase}>Print for purchase</button>
         <button onClick={() => openForm(null)}>+ New Request</button>
       </div>
 
@@ -291,7 +337,7 @@ export default function PurchaseRequests() {
           <div className="skeleton skeleton-line" />
         ) : visible.length === 0 ? (
           <div className="state-empty">
-            {requests.length === 0 ? "No purchase requests yet. Click “+ New Request”." : "No requests match your filter."}
+            {error ? "" : requests.length === 0 ? "No purchase requests yet. Click “+ New Request”." : "No requests match your filter."}
           </div>
         ) : (
           <div style={{ overflowX: "auto" }}>

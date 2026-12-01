@@ -215,7 +215,7 @@ export default function WarrantyWatch() {
         ) : null}
       </div>
 
-      <p style={{ fontSize: 12.5, color: "#64748b", margin: "6px 0 10px" }}>
+      <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "6px 0 10px" }}>
         Assets whose warranty expires within the next 12 months.
         {exact ? " Click a month to see the individual assets." : ""}
       </p>
@@ -326,7 +326,7 @@ export default function WarrantyWatch() {
 
                         {open && r.list ? (
                           <tr>
-                            <td colSpan={5} style={{ background: "#f8fafc" }}>
+                            <td colSpan={5} style={{ background: "var(--surface-2)" }}>
                               <table>
                                 <thead>
                                   <tr>

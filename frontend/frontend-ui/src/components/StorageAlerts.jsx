@@ -47,7 +47,7 @@ export default function StorageAlerts({ storage }) {
       ) : failed ? (
         <div className="state-empty">Storage monitoring is not set up yet.</div>
       ) : alerts.length === 0 ? (
-        <div className="state-empty" style={{ color: "#15803d" }}>
+        <div className="state-empty" style={{ color: "#4ade80" }}>
           ✓ No active storage alerts.
         </div>
       ) : (
@@ -63,7 +63,7 @@ export default function StorageAlerts({ storage }) {
                     gap: 10,
                     alignItems: "flex-start",
                     padding: "9px 0",
-                    borderBottom: "1px solid #e2e8f0",
+                    borderBottom: "1px solid var(--line)",
                   }}
                 >
                   <span className={`badge ${m.badge}`}>{m.label}</span>
@@ -86,7 +86,7 @@ export default function StorageAlerts({ storage }) {
             })}
           </ul>
           {alerts.length > MAX_SHOWN ? (
-            <p style={{ fontSize: 12.5, color: "#64748b", margin: "8px 0 0" }}>
+            <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "8px 0 0" }}>
               +{alerts.length - MAX_SHOWN} more in Cloud &amp; Storage.
             </p>
           ) : null}

@@ -24,7 +24,7 @@ export default function StorageWatch({ storage }) {
           Open Cloud &amp; Storage
         </button>
       </div>
-      <p style={{ fontSize: 12.5, color: "#64748b", margin: "6px 0 10px" }}>
+      <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "6px 0 10px" }}>
         Capacity of each storage service, how fast it is growing, and when it is
         expected to run out.
       </p>
@@ -71,7 +71,7 @@ export default function StorageWatch({ storage }) {
                       <td>
                         <div style={{ fontSize: 13, marginBottom: 4 }}>
                           <strong>{fmtPct(s.usagePct)}</strong>{" "}
-                          <span style={{ color: "#64748b" }}>
+                          <span style={{ color: "#94a3b8" }}>
                             {fmtTb(s.usedTb)} of {fmtTb(s.capacityTb)}
                           </span>
                         </div>
@@ -83,7 +83,7 @@ export default function StorageWatch({ storage }) {
                       <td>{trendText(s.trend30Tb)}</td>
                       <td
                         style={{
-                          color: s.daysToFull !== null && s.daysToFull <= 90 ? "#b91c1c" : undefined,
+                          color: s.daysToFull !== null && s.daysToFull <= 90 ? "#f87171" : undefined,
                           fontWeight: s.daysToFull !== null && s.daysToFull <= 90 ? 600 : undefined,
                         }}
                       >

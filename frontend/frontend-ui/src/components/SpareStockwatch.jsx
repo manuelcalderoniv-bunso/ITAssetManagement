@@ -54,7 +54,7 @@ export default function SpareStockWatch() {
           </div>
 
           {flagged.length === 0 ? (
-            <div className="state-empty" style={{ color: anyMinimum ? "#15803d" : undefined }}>
+            <div className="state-empty" style={{ color: anyMinimum ? "#4ade80" : undefined }}>
               {anyMinimum
                 ? "✓ All spare stock is above its minimum."
                 : "Set a minimum level for each item to get low-stock alerts."}
@@ -64,14 +64,14 @@ export default function SpareStockWatch() {
               {flagged.slice(0, 6).map((r) => (
                 <li
                   key={r.key}
-                  style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 0", borderBottom: "1px solid #e2e8f0", fontSize: 13.5 }}
+                  style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--line)", fontSize: 13.5 }}
                 >
                   <span className={`badge ${r.status === "out" ? "badge-red" : "badge-amber"}`}>
                     {r.status === "out" ? "Out" : "Low"}
                   </span>
                   <span style={{ flex: 1 }}>
                     <strong>{r.name}</strong>{" "}
-                    <span style={{ color: "#64748b" }}>
+                    <span style={{ color: "#94a3b8" }}>
                       {r.count} left · minimum {r.min}
                       {r.kind === "tagged" ? " (tagged spares)" : ""}
                     </span>
@@ -81,7 +81,7 @@ export default function SpareStockWatch() {
             </ul>
           )}
           {flagged.length > 6 ? (
-            <p style={{ fontSize: 12.5, color: "#64748b", margin: "8px 0 0" }}>
+            <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "8px 0 0" }}>
               +{flagged.length - 6} more in Spare Inventory.
             </p>
           ) : null}

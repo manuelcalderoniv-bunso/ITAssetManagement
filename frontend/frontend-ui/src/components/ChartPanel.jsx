@@ -13,9 +13,11 @@ const CATEGORY_COLORS = [
 ];
 
 const tooltipStyle = {
+  background: "#1a2540",
+  color: "#e2e8f0",
   borderRadius: 10,
-  border: "1px solid #e2e8f0",
-  boxShadow: "0 4px 16px rgba(15,23,42,.10)",
+  border: "1px solid var(--line)",
+  boxShadow: "0 4px 16px rgba(0,0,0,.45)",
   fontSize: 13,
 };
 
@@ -74,7 +76,7 @@ export default function ChartPanel() {
                 innerRadius={62}
                 outerRadius={104}
                 paddingAngle={2}
-                stroke="#fff"
+                stroke="#121b2f"
                 strokeWidth={2}
               >
                 {byCategory.map((_, i) => (
@@ -85,7 +87,7 @@ export default function ChartPanel() {
               <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: 12.5 }} />
             </PieChart>
           </ResponsiveContainer>
-          <div style={{ textAlign: "center", fontSize: 13, color: "#64748b" }}>
+          <div style={{ textAlign: "center", fontSize: 13, color: "#94a3b8" }}>
             {totalAssets} assets across {byCategory.length} categories
           </div>
         </Panel>
@@ -93,17 +95,17 @@ export default function ChartPanel() {
         <Panel title="Assets by Department" loading={loading} empty={byDept.length === 0}>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={byDept} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#26334d" vertical={false} />
               <XAxis
                 dataKey="name"
-                tick={{ fontSize: 11.5, fill: "#64748b" }}
+                tick={{ fontSize: 11.5, fill: "#94a3b8" }}
                 interval={0}
                 angle={-25}
                 textAnchor="end"
                 height={64}
               />
-              <YAxis tick={{ fontSize: 12, fill: "#64748b" }} allowDecimals={false} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(37,99,235,.06)" }} />
+              <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} allowDecimals={false} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(148,163,184,.12)" }} />
               <Bar dataKey="value" fill="#2563eb" radius={[6, 6, 0, 0]} maxBarSize={46} />
             </BarChart>
           </ResponsiveContainer>
@@ -118,16 +120,16 @@ export default function ChartPanel() {
         >
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={expiry} margin={{ top: 12, right: 16, left: -18, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#64748b" }} />
-              <YAxis tick={{ fontSize: 12, fill: "#64748b" }} allowDecimals={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#26334d" vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+              <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} allowDecimals={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Line
                 type="monotone"
                 dataKey="total"
                 stroke="#ea580c"
                 strokeWidth={3}
-                dot={{ r: 5, fill: "#ea580c", strokeWidth: 2, stroke: "#fff" }}
+                dot={{ r: 5, fill: "#ea580c", strokeWidth: 2, stroke: "#121b2f" }}
                 activeDot={{ r: 7 }}
               />
             </LineChart>

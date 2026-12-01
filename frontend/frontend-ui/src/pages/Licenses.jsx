@@ -54,7 +54,7 @@ function ExpiryCell({ value }) {
       <span className={`badge ${cls}`}>
         {st === "expired" ? "Expired" : `${days} days`}
       </span>{" "}
-      <span style={{ fontSize: 12.5, color: "#64748b" }}>{formatDate(d)}</span>
+      <span style={{ fontSize: 12.5, color: "#94a3b8" }}>{formatDate(d)}</span>
     </span>
   );
 }
@@ -67,7 +67,7 @@ function SeatsCell({ used, total }) {
       <div style={{ fontWeight: 600, fontSize: 13 }}>
         {used} / {total}
       </div>
-      <div style={{ height: 6, background: "#e2e8f0", borderRadius: 999, marginTop: 4 }}>
+      <div style={{ height: 6, background: "var(--line)", borderRadius: 999, marginTop: 4 }}>
         <div
           style={{
             height: 6,
@@ -364,7 +364,7 @@ export default function Licenses() {
                 <option key={t}>{t}</option>
               ))}
             </select>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#64748b" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#94a3b8" }}>
               Seats
               <input
                 name="totalSeats"
@@ -375,11 +375,11 @@ export default function Licenses() {
                 onChange={handleChange}
               />
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#64748b" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#94a3b8" }}>
               Purchased
               <input name="purchaseDate" type="date" value={form.purchaseDate} onChange={handleChange} />
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#64748b" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#94a3b8" }}>
               Expires
               <input name="expiryDate" type="date" value={form.expiryDate} onChange={handleChange} />
             </label>
@@ -513,9 +513,9 @@ export default function Licenses() {
 
                       {open ? (
                         <tr>
-                          <td colSpan={8} style={{ background: "#f8fafc" }}>
+                          <td colSpan={8} style={{ background: "var(--surface-2)" }}>
                             {l.notes ? (
-                              <p style={{ fontSize: 12.5, color: "#64748b", margin: "4px 0 10px" }}>
+                              <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "4px 0 10px" }}>
                                 Notes: {l.notes}
                               </p>
                             ) : null}

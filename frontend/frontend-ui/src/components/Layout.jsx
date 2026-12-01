@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import UserMenu from "./UserMenu";
 import logo from "../assets/Dizon-Logo.png";
 import { getToken, getUser } from "../hooks/useAuth";
-import { filterNavForRole } from "../utils/roles";
+import { canSeeAlerts, filterNavForRole } from "../utils/roles";
 import NotificationBell from "./NotificationBell";
 import QuickSearch from "./QuickSearch";
 
@@ -98,7 +98,16 @@ const NAV = [
     ],
   },
 
-  { to: "/procurement", label: "Purchase Request Log", icon: "🧾" },
+  {
+    key: "procurement",
+    label: "Procurement",
+    icon: "🛒",
+    children: [
+      { label: "Purchase Request Log", path: "/procurement", anyQuery: true },
+      { label: "Request for Quotation", path: "/rfq", anyQuery: true },
+      { label: "Receiving Management", path: "/receiving", anyQuery: true },
+    ],
+  },
 
   { to: "/auditlogs", label: "Audit Logs", icon: "📝" },
 ];
@@ -127,7 +136,8 @@ export default function Layout({ children }) {
   const loggedIn = Boolean(getToken());
 
   // Sidebar ayon sa role ng user (hal. Procurement = PRL lang).
-  const nav = filterNavForRole(NAV, getUser()?.role);
+  const role = getUser()?.role;
+  const nav = filterNavForRole(NAV, role);
 
   // Mga page na mahahanap sa Ctrl K (galing sa sidebar mismo).
   const pages = nav.flatMap((it) =>
@@ -142,7 +152,7 @@ export default function Layout({ children }) {
   const isActive = (c) => {
     if (pathname !== c.path) return false;
     const q = buildQuery(c);
-    if (!q) return !currentQuery;
+    if (!q) return c.anyQuery ? true : !currentQuery;
     // Pareho ang parameter set, anuman ang pagkakasunod.
     const a = new URLSearchParams(currentQuery);
     const b = new URLSearchParams(q);
@@ -246,7 +256,7 @@ export default function Layout({ children }) {
           }}
         >
           <QuickSearch pages={pages} />
-          <NotificationBell />
+          {canSeeAlerts(role) ? <NotificationBell /> : null}
         </div>
         {children}
       </main>

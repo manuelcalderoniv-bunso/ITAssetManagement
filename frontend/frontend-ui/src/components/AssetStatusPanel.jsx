@@ -66,7 +66,7 @@ export default function AssetStatusPanel() {
                 innerRadius={52}
                 outerRadius={82}
                 paddingAngle={2}
-                stroke="#fff"
+                stroke="#121b2f"
                 strokeWidth={2}
                 isAnimationActive={false}
               >
@@ -87,7 +87,7 @@ export default function AssetStatusPanel() {
               }}
             >
               <strong style={{ fontSize: 24 }}>{assets.length}</strong>
-              <span style={{ fontSize: 11.5, color: "#64748b" }}>assets</span>
+              <span style={{ fontSize: 11.5, color: "#94a3b8" }}>assets</span>
             </div>
           </div>
 

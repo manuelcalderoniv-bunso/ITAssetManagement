@@ -151,7 +151,7 @@ export default function WarrantyReminder() {
         position: "fixed",
         inset: 0,
         zIndex: 1000,
-        background: "rgba(15,23,42,0.55)",
+        background: "rgba(2,6,14,0.7)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -164,8 +164,8 @@ export default function WarrantyReminder() {
         aria-label="Warranty reminder"
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: "#fff",
-          color: "#0f172a",
+          background: "var(--surface)",
+          color: "var(--ink)",
           borderRadius: 14,
           width: "min(560px, 100%)",
           maxHeight: "85vh",
@@ -175,7 +175,7 @@ export default function WarrantyReminder() {
         }}
       >
         <h2 style={{ margin: "0 0 6px", fontSize: 19 }}>⚠ Warranty Reminder</h2>
-        <p style={{ margin: "0 0 14px", fontSize: 14, color: "#475569" }}>
+        <p style={{ margin: "0 0 14px", fontSize: 14, color: "#cbd5e1" }}>
           {count} {count === 1 ? "asset has" : "assets have"} a warranty expiring
           {exact ? ` within ${windowDays} days` : " in the months below"}
           {wanted > 0 ? " (test mode)" : ""}.
@@ -190,20 +190,20 @@ export default function WarrantyReminder() {
                 justifyContent: "space-between",
                 gap: 10,
                 padding: "8px 0",
-                borderBottom: "1px solid #e2e8f0",
+                borderBottom: "1px solid var(--line)",
                 fontSize: 13.5,
               }}
             >
               <span>
                 <strong>{e.title}</strong>
-                <span style={{ color: "#64748b" }}> · {e.sub}</span>
+                <span style={{ color: "#94a3b8" }}> · {e.sub}</span>
               </span>
               <span style={{ whiteSpace: "nowrap", textAlign: "right" }}>
                 {e.date}
                 {e.date ? <br /> : null}
                 <span
                   style={{
-                    color: e.hot ? "#b91c1c" : "#b45309",
+                    color: e.hot ? "#f87171" : "#fbbf24",
                     fontWeight: 600,
                     fontSize: 12.5,
                   }}
@@ -216,20 +216,20 @@ export default function WarrantyReminder() {
         </ul>
 
         {hidden > 0 ? (
-          <p style={{ fontSize: 12.5, color: "#64748b", margin: "8px 0 0" }}>
+          <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "8px 0 0" }}>
             +{hidden} more. See the full list in Warranty Watch.
           </p>
         ) : null}
 
         {!exact ? (
-          <p style={{ fontSize: 12.5, color: "#64748b", margin: "8px 0 0" }}>
+          <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "8px 0 0" }}>
             Only the month is known. Exact dates and assets will appear once
             the warranty date is included in the asset data.
           </p>
         ) : null}
 
         {expiredCount > 0 ? (
-          <p style={{ fontSize: 12.5, color: "#64748b", margin: "8px 0 0" }}>
+          <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "8px 0 0" }}>
             {expiredCount} {expiredCount === 1 ? "asset" : "assets"} already expired.
           </p>
         ) : null}

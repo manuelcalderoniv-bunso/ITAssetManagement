@@ -71,7 +71,7 @@ export default function LicenseWatch() {
         </div>
       ) : (
         <>
-          <p style={{ fontSize: 12.5, color: "#64748b", margin: "6px 0 10px" }}>
+          <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "6px 0 10px" }}>
             {rows.length} license{rows.length === 1 ? "" : "s"} ·{" "}
             {expiring} expiring within 90 days
           </p>
@@ -103,7 +103,7 @@ export default function LicenseWatch() {
                             <span className={`badge ${BADGE[st]}`}>
                               {st === "expired" ? "Expired" : `${days} days`}
                             </span>{" "}
-                            <span style={{ fontSize: 12.5, color: "#64748b" }}>{formatDate(d)}</span>
+                            <span style={{ fontSize: 12.5, color: "#94a3b8" }}>{formatDate(d)}</span>
                           </>
                         ) : (
                           <span style={{ color: "#94a3b8" }}>No expiry</span>
@@ -116,7 +116,7 @@ export default function LicenseWatch() {
             </table>
           </div>
           {sorted.length > MAX_ROWS ? (
-            <p style={{ fontSize: 12.5, color: "#64748b", margin: "8px 0 0" }}>
+            <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "8px 0 0" }}>
               +{sorted.length - MAX_ROWS} more in License Inventory.
             </p>
           ) : null}

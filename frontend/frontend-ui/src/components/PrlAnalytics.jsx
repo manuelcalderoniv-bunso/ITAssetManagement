@@ -21,8 +21,8 @@ const PRIORITY_BADGE = { Urgent: "badge-red", High: "badge-amber", Medium: "badg
 
 function Card({ label, value, sub }) {
   return (
-    <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px", background: "#fff" }}>
-      <div style={{ fontSize: 11.5, color: "#64748b" }}>{label}</div>
+    <div style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "12px 14px", background: "var(--surface-2)" }}>
+      <div style={{ fontSize: 11.5, color: "#94a3b8" }}>{label}</div>
       <div style={{ fontSize: 26, fontWeight: 700, margin: "4px 0 2px" }}>{value}</div>
       <div style={{ fontSize: 11.5, color: "#94a3b8" }}>{sub}</div>
     </div>
@@ -31,7 +31,7 @@ function Card({ label, value, sub }) {
 
 function Block({ title, sub, children }) {
   return (
-    <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, background: "#fff", minWidth: 0 }}>
+    <div style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 14, background: "var(--surface-2)", minWidth: 0 }}>
       <div style={{ fontWeight: 700, fontSize: 14 }}>{title}</div>
       {sub ? <div style={{ fontSize: 11.5, color: "#94a3b8", marginBottom: 10 }}>{sub}</div> : <div style={{ height: 10 }} />}
       {children}
@@ -56,7 +56,7 @@ function BarList({ rows, color = "#2563eb", empty = "No data.", note }) {
               {note ? <span style={{ fontWeight: 400, color: "#94a3b8" }}> {note(r)}</span> : null}
             </strong>
           </div>
-          <div style={{ height: 6, background: "#e2e8f0", borderRadius: 999 }}>
+          <div style={{ height: 6, background: "var(--line)", borderRadius: 999 }}>
             <div style={{ height: 6, width: `${(r.count / max) * 100}%`, background: color, borderRadius: 999 }} />
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function PrlAnalytics() {
     <div className="panel fade-up" style={{ gridColumn: "1 / -1" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 11.5, letterSpacing: 1, color: "#64748b", fontWeight: 600 }}>PRL ANALYTICS</div>
+          <div style={{ fontSize: 11.5, letterSpacing: 1, color: "#94a3b8", fontWeight: 600 }}>PRL ANALYTICS</div>
           <h3 style={{ margin: "2px 0 0" }}>Purchase Request Log</h3>
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -147,10 +147,10 @@ export default function PrlAnalytics() {
               <div style={{ width: "100%", height: 220 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={a.perMonth} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11.5, fill: "#64748b" }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11.5, fill: "#64748b" }} />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#26334d" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 11.5, fill: "#94a3b8" }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11.5, fill: "#94a3b8" }} />
+                    <Tooltip contentStyle={{ background: "#1a2540", border: "1px solid #26334d", borderRadius: 10, color: "#e2e8f0" }} />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="requested" name="Requested" fill="#2563eb" radius={[4, 4, 0, 0]} maxBarSize={28} />
                     <Bar dataKey="delivered" name="Delivered" fill="#16a34a" radius={[4, 4, 0, 0]} maxBarSize={28} />
@@ -169,7 +169,7 @@ export default function PrlAnalytics() {
                       nameKey="name"
                       innerRadius={42}
                       outerRadius={66}
-                      stroke="#fff"
+                      stroke="#121b2f"
                       strokeWidth={2}
                       isAnimationActive={false}
                     >
@@ -182,7 +182,7 @@ export default function PrlAnalytics() {
                   </PieChart>
                   <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
                     <strong style={{ fontSize: 22 }}>{a.cards.requested}</strong>
-                    <span style={{ fontSize: 11, color: "#64748b" }}>Requests</span>
+                    <span style={{ fontSize: 11, color: "#94a3b8" }}>Requests</span>
                   </div>
                 </div>
                 <ul style={{ listStyle: "none", margin: 0, padding: 0, flex: 1, minWidth: 140 }}>

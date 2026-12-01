@@ -32,7 +32,7 @@ const head = (label, right) => (
   </th>
 );
 
-const labelStyle = { display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#64748b" };
+const labelStyle = { display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#94a3b8" };
 
 const StatusBadge = ({ status }) => {
   const [text, cls] = STOCK_BADGE[status] ?? STOCK_BADGE.ok;
@@ -395,7 +395,7 @@ export default function Spare() {
                           </tr>
                           {open ? (
                             <tr>
-                              <td colSpan={5} style={{ background: "#f8fafc" }}>
+                              <td colSpan={5} style={{ background: "var(--surface-2)" }}>
                                 {list.length === 0 ? (
                                   <div className="state-empty">None available.</div>
                                 ) : (
@@ -602,7 +602,7 @@ export default function Spare() {
                                 <div style={{ fontSize: 12, color: "#94a3b8" }}>{r.decisionNote}</div>
                               ) : null}
                               {r.assetTags.length > 0 ? (
-                                <div style={{ fontSize: 12, color: "#64748b" }}>{r.assetTags.join(", ")}</div>
+                                <div style={{ fontSize: 12, color: "#94a3b8" }}>{r.assetTags.join(", ")}</div>
                               ) : null}
                             </td>
                             <td>{timeAgo(r.createdMs)}</td>
@@ -639,7 +639,7 @@ export default function Spare() {
 
                           {open && isAsset && r.status === "Approved" ? (
                             <tr>
-                              <td colSpan={7} style={{ background: "#f8fafc" }}>
+                              <td colSpan={7} style={{ background: "var(--surface-2)" }}>
                                 <p style={{ fontSize: 13, margin: "4px 0 8px" }}>
                                   Choose exactly <strong>{r.qty}</strong> available {r.assetType}
                                   {r.qty === 1 ? "" : "s"} for <strong>{r.department}</strong>. They will become
@@ -658,7 +658,7 @@ export default function Spare() {
                                       onChange={() => togglePick(r, a.assetTag)}
                                     />
                                     <strong>{a.assetTag}</strong>
-                                    <span style={{ color: "#64748b" }}>
+                                    <span style={{ color: "#94a3b8" }}>
                                       {[a.manufacturer, a.model, a.serialNumber].filter(Boolean).join(" · ")}
                                     </span>
                                   </label>
@@ -789,7 +789,7 @@ export default function Spare() {
 
                           {open ? (
                             <tr>
-                              <td colSpan={7} style={{ background: "#f8fafc" }}>
+                              <td colSpan={7} style={{ background: "var(--surface-2)" }}>
                                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
                                   <select aria-label="Movement" value={adj.kind} onChange={(e) => setAdj({ ...adj, kind: e.target.value })}>
                                     <option value="in">Restock (+)</option>
