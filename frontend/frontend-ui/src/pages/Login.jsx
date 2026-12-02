@@ -43,7 +43,7 @@ export default function Login() {
   return (
     <div style={{ maxWidth: 420, margin: "40px auto 0 auto" }}>
       <h1>{mode === "login" ? "Sign In" : "Create Account"}</h1>
-      <p style={{ color: "#64748b", marginBottom: 22 }}>
+      <p style={{ color: "#94a3b8", marginBottom: 22 }}>
         {mode === "login"
           ? "Enter your IT Asset Management credentials."
           : "New accounts need approval before first sign in."}

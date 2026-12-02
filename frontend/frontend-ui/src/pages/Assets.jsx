@@ -335,7 +335,7 @@ export default function Assets() {
       <td>{a.category}</td>
       <td>{a.manufacturer}</td>
       <td>{a.model}</td>
-      <td style={{ fontSize: 12.5, color: "#64748b" }}>{a.serialNumber}</td>
+      <td style={{ fontSize: 12.5, color: "#94a3b8" }}>{a.serialNumber}</td>
       <td>
         <span className={`badge ${statusBadge(a.status)}`}>{a.status}</span>
       </td>
@@ -596,7 +596,7 @@ export default function Assets() {
             <option>Disposed</option>
           </select>
           <label
-            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#64748b" }}
+            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#94a3b8" }}
           >
             Warranty end
             <input

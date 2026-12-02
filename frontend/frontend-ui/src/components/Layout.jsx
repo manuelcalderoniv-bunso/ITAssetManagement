@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import UserMenu from "./UserMenu";
 import logo from "../assets/Dizon-Logo.png";
-import { getToken } from "../hooks/useAuth";
+import { getToken, getUser } from "../hooks/useAuth";
+import { canSeeAlerts, filterNavForRole } from "../utils/roles";
+import NotificationBell from "./NotificationBell";
+import QuickSearch from "./QuickSearch";
 
 /**
  * Naka-groups na sidebar — tugma sa 43 assets ng Dizon Farms.
@@ -51,6 +54,17 @@ const NAV = [
   },
 
   {
+    key: "spare",
+    label: "Spare Inventory",
+    icon: "🧰",
+    children: [
+      { label: "Overview", path: "/spare" },
+      { label: "Requests", path: "/spare", param: { view: "requests" } },
+      { label: "Stock Items", path: "/spare", param: { view: "stock" } },
+    ],
+  },
+
+  {
     key: "storage",
     label: "Cloud & Storage",
     icon: "☁️",
@@ -84,6 +98,17 @@ const NAV = [
     ],
   },
 
+  {
+    key: "procurement",
+    label: "Procurement",
+    icon: "🛒",
+    children: [
+      { label: "Purchase Request Log", path: "/procurement", anyQuery: true },
+      { label: "Request for Quotation", path: "/rfq", anyQuery: true },
+      { label: "Receiving Management", path: "/receiving", anyQuery: true },
+    ],
+  },
+
   { to: "/auditlogs", label: "Audit Logs", icon: "📝" },
 ];
 
@@ -110,13 +135,24 @@ export default function Layout({ children }) {
   const { pathname, search } = useLocation();
   const loggedIn = Boolean(getToken());
 
+  // Sidebar ayon sa role ng user (hal. Procurement = PRL lang).
+  const role = getUser()?.role;
+  const nav = filterNavForRole(NAV, role);
+
+  // Mga page na mahahanap sa Ctrl K (galing sa sidebar mismo).
+  const pages = nav.flatMap((it) =>
+    it.children
+      ? it.children.map((c) => ({ label: `${it.label} › ${c.label}`, to: buildTo(c) }))
+      : [{ label: it.label, to: it.to }]
+  );
+
   // Normalisahin: alisin ang unang "?" para pantay ang paghahambing.
   const currentQuery = search.startsWith("?") ? search.slice(1) : search;
 
   const isActive = (c) => {
     if (pathname !== c.path) return false;
     const q = buildQuery(c);
-    if (!q) return !currentQuery;
+    if (!q) return c.anyQuery ? true : !currentQuery;
     // Pareho ang parameter set, anuman ang pagkakasunod.
     const a = new URLSearchParams(currentQuery);
     const b = new URLSearchParams(q);
@@ -128,7 +164,7 @@ export default function Layout({ children }) {
 
   const [openKeys, setOpenKeys] = useState(() => {
     const initial = {};
-    NAV.forEach((it) => {
+    nav.forEach((it) => {
       if (it.children && it.children.some(isActive)) initial[it.key] = true;
     });
     return initial;
@@ -136,7 +172,7 @@ export default function Layout({ children }) {
   });
 
   useEffect(() => {
-    NAV.forEach((it) => {
+    nav.forEach((it) => {
       if (!it.children) return;
       if (it.children.some(isActive)) {
         setOpenKeys((k) => ({ ...k, [it.key]: true }));
@@ -159,7 +195,7 @@ export default function Layout({ children }) {
         <p className="subtitle">Dizon Farms Produce, Inc.</p>
 
         <nav className="nav-groups">
-          {NAV.map((it) => {
+          {nav.map((it) => {
             if (!it.children) {
               return (
                 <Link
@@ -209,7 +245,21 @@ export default function Layout({ children }) {
         <UserMenu />
       </aside>
 
-      <main className="content">{children}</main>
+      <main className="content">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            alignItems: "center",
+            gap: 12,
+            marginBottom: 12,
+          }}
+        >
+          <QuickSearch pages={pages} />
+          {canSeeAlerts(role) ? <NotificationBell /> : null}
+        </div>
+        {children}
+      </main>
     </div>
   );
 }

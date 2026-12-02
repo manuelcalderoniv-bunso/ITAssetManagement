@@ -51,7 +51,7 @@ const labelStyle = {
   alignItems: "center",
   gap: 6,
   fontSize: 12.5,
-  color: "#64748b",
+  color: "#94a3b8",
 };
 
 export default function Storage() {
@@ -411,7 +411,7 @@ export default function Storage() {
                     gap: 10,
                     alignItems: "center",
                     padding: "8px 0",
-                    borderBottom: "1px solid #e2e8f0",
+                    borderBottom: "1px solid var(--line)",
                   }}
                 >
                   <span className={`badge ${m.badge}`}>{m.label}</span>
@@ -483,7 +483,7 @@ export default function Storage() {
                         <td style={{ minWidth: 200 }}>
                           <div style={{ fontSize: 13, marginBottom: 4 }}>
                             <strong>{fmtPct(s.usagePct)}</strong>{" "}
-                            <span style={{ color: "#64748b" }}>
+                            <span style={{ color: "#94a3b8" }}>
                               {fmtTb(s.usedTb)} of {fmtTb(s.capacityTb)} · {fmtTb(s.availableTb)} free
                             </span>
                           </div>
@@ -529,9 +529,9 @@ export default function Storage() {
 
                       {open ? (
                         <tr>
-                          <td colSpan={7} style={{ background: "#f8fafc" }}>
+                          <td colSpan={7} style={{ background: "var(--surface-2)" }}>
                             {s.notes ? (
-                              <p style={{ fontSize: 12.5, color: "#64748b", margin: "4px 0 10px" }}>
+                              <p style={{ fontSize: 12.5, color: "#94a3b8", margin: "4px 0 10px" }}>
                                 Notes: {s.notes}
                               </p>
                             ) : null}
