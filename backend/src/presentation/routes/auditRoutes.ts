@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authMiddleware } from "../middlewares/authMiddleware";
+import { authMiddleware, AuthRequest } from "../middlewares/authMiddleware";
 import { AuditController } from "../controllers/AuditController";
 import { GetAssetHistory } from "../../application/services/GetAssetHistory";
 import { GetUserHistory } from "../../application/services/GetUserHistory";
@@ -12,7 +12,7 @@ const getUserHistory = new GetUserHistory();
 
 const auditController = new AuditController(getAssetHistory, getUserHistory);
 
-router.get("/audit-logs", async (_req, res) => {
+router.get("/audit-logs", authMiddleware, async (_req, res) => {
   try {
     const rows = await db("audit_logs")
       .select(
@@ -32,7 +32,7 @@ router.get("/audit-logs", async (_req, res) => {
     console.error("AUDIT LOGS ERROR:", error);
     return res.status(500).json({
       success: false,
-      message: error instanceof Error ? error.message : "Unknown error",
+      error: { code: "INTERNAL_ERROR", message: "Could not load audit logs" },
     });
   }
 });
@@ -45,15 +45,10 @@ router.get("/audit/user/:email", authMiddleware, (req, res) => {
   return auditController.getUserHistory(req, res);
 });
 
-router.post("/audit/logout", async (req, res) => {
+// The sign-out is recorded against the token's owner, never an email from the body.
+router.post("/audit/logout", authMiddleware, async (req: AuthRequest, res) => {
   try {
-    const { email } = req.body ?? {};
-    if (!email) {
-      return res.status(400).json({
-        success: false,
-        error: { code: "VALIDATION_ERROR", message: "Email is required" },
-      });
-    }
+    const email = req.user!.email;
     await db("audit_logs").insert({
       user_name: email,
       action: "Logout",

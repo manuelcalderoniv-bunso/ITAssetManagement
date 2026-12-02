@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
 import type { Knex } from "knex";
 import { db } from "../../infrastructure/database/db";
-import { authMiddleware } from "../middlewares/authMiddleware";
+import { authMiddleware, writesNeedRole, IT_ROLES } from "../middlewares/authMiddleware";
 import { CreateAuditLog } from "../../application/services/CreateAuditLog";
 
 /**
@@ -14,11 +14,11 @@ import { CreateAuditLog } from "../../application/services/CreateAuditLog";
  *   at Warning or Critical, and are resolved when it drops back. At most one
  *   alert is open per service, so a growing number does not spam the list.
  *
- * Own router; reads are open (same as /assets for now), every write needs a
- * login. Audit actions stay within Create / Edit / Delete.
+ * Own router; every route needs a login. Audit actions stay within Create / Edit / Delete.
  */
 
 const router = Router();
+router.use("/storage", authMiddleware, writesNeedRole(IT_ROLES));
 const audit = new CreateAuditLog();
 
 const DAY = 86400;

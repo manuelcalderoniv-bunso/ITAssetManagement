@@ -1,18 +1,19 @@
 import { Router, Request, Response } from "express";
 import { db } from "../../infrastructure/database/db";
-import { authMiddleware } from "../middlewares/authMiddleware";
+import { authMiddleware, writesNeedRole, IT_ROLES } from "../middlewares/authMiddleware";
 import { CreateAuditLog } from "../../application/services/CreateAuditLog";
 
 /**
  * License inventory. Own router, so the asset entity / repository /
  * controller are not touched. Dates travel as YYYY-MM-DD strings.
  *
- * Reads are open (same as /assets for now); every write needs a login.
+ * Every route needs a login.
  * Audit actions are limited to Create / Edit / Delete, which the audit log
  * already uses; assigning and releasing a seat are logged as "Edit".
  */
 
 const router = Router();
+router.use(["/licenses", "/license-assignments"], authMiddleware, writesNeedRole(IT_ROLES));
 const audit = new CreateAuditLog();
 
 class ApiError extends Error {

@@ -4,6 +4,7 @@ import { authMiddleware } from "../middlewares/authMiddleware";
 import { CreateAuditLog } from "../../application/services/CreateAuditLog";
 
 const router = Router();
+router.use("/dashboard/warranty-details", authMiddleware);
 
 /**
  * Warranty endpoints. Kept in their own router so the existing asset

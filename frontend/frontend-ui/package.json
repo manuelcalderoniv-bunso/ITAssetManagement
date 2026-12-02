@@ -8,12 +8,10 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:ci": "vitest run src/utils src/pages/PurchaseRequests.test.jsx"
   },
   "dependencies": {
-    "helmet": "^8.3.0",
-    "morgan": "^1.12.1",
-    "multer": "^2.4.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",

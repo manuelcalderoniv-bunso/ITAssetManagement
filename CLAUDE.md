@@ -9,7 +9,7 @@ laptops, printers, software licenses, and warranties.
 
 Technology stack:
 - Backend: Node.js, Express 5, Knex 3, PostgreSQL 18
-- Frontend: React 18, React Router 6, Vite (current major)
+- Frontend: React 19, React Router 7, Vite (current major)
 - Testing: Vitest, Supertest
 - Repository: GitHub
 

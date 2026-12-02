@@ -2,7 +2,6 @@ import { Router } from "express";
 import { AuthController } from "../controllers/AuthController";
 import { AuthService } from "../../application/services/AuthService";
 import { authMiddleware } from "../middlewares/authMiddleware";
-console.log("authRoutes loaded");
 
 const router = Router();
 

@@ -45,6 +45,12 @@ This system replaces that with a single source of truth:
 | Dashboard | `/` | KPI cards, inventory charts, warranty exposure, recent activity |
 | Assets | `/assets` | Search, add, edit, delete, and export the asset register |
 | Assignments | `/assignments` | Issue assets to employees, record returns |
+| Licenses | `/licenses` | Software licence register, seat assignment and release |
+| Cloud & Storage | `/storage` | Capacity readings, thresholds and alerts for OneDrive, SharePoint, NAS and backups |
+| Spare | `/spare` | Spare stock levels, adjustments and spare requests |
+| Request for Quotation | `/rfq` | Send RFQs to vendors, record replies and award a quote |
+| Receiving | `/receiving` | Receiving reports, serials, signatures and intake into the asset register |
+| Purchase Requests | `/procurement` | Purchase request log (the only screen the Procurement role sees) |
 | Audit Logs | `/auditlogs` | Searchable, filterable history of every recorded action |
 | Login | `/login` | Sign in, or request a new account |
 
@@ -70,7 +76,7 @@ This system replaces that with a single source of truth:
 The codebase follows a strict layered architecture. Each layer depends only on the layer beneath it, and the domain layer depends on nothing at all.
 
 ```
-React 18  (presentation — pages, components, hooks)
+React 19  (presentation — pages, components, hooks)
    │
    ▼
 REST API  (Express 5)
@@ -112,7 +118,7 @@ PostgreSQL 18
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 18, React Router 6, Vite, Recharts |
+| Frontend | React 19, React Router 7, Vite 8, Recharts |
 | Backend | Node.js, Express 5, TypeScript |
 | Data access | Knex 3 query builder and migrations |
 | Database | PostgreSQL 18 |
@@ -149,6 +155,9 @@ Asset status values in use: `Available`, `Issued`, `Maintenance`, `Retired`, `Di
 - Node.js 24 LTS or later
 - PostgreSQL 18 running locally
 - Git
+
+> These steps are for a development PC. To run the system on the company server, follow
+> [`docs/06-deployment.md`](docs/06-deployment.md).
 
 ### 1. Clone the repository
 
@@ -189,11 +198,11 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 
 ### 4. Configure environment variables
 
-Copy the example file and fill in your values:
+Copy the example files and fill in your values:
 
 ```bash
-cd backend
-cp .env.example .env
+cp backend/.env.example backend/.env
+cp frontend/frontend-ui/.env.example frontend/frontend-ui/.env
 ```
 
 ### 5. Run both servers
@@ -251,11 +260,24 @@ All subsequent accounts can be approved from within the system.
 
 The repository ships a `.env.example` with the same keys and empty values.
 
+`frontend/frontend-ui/.env` has one setting, `VITE_API_URL` (default `http://localhost:3000/api`).
+
+To run the backend integration tests (`tests/receiving.test.ts`, `tests/rfq.test.ts`), also set
+`TEST_DB_NAME` to a **separate** test database. Those tests empty tables, so the backend refuses to
+run them when `TEST_DB_NAME` is missing or equals `DB_NAME`. `TEST_DB_HOST`, `TEST_DB_PORT`,
+`TEST_DB_USER` and `TEST_DB_PASSWORD` default to the `DB_*` values.
+
 ---
 
 ## API Reference
 
-All endpoints are served under `/api`.
+All endpoints are served under `/api`. Every endpoint except `POST /api/auth/login` and
+`POST /api/auth/register` needs a `Authorization: Bearer <token>` header; without one the API answers 401.
+Creating, editing, assigning and deleting assets also needs one of the roles `Super Admin`,
+`IT Administrator`, `IT Manager` or `IT Support` (others get 403).
+
+Besides the endpoints below, the licence, storage, spare, warranty, procurement, RFQ and receiving
+modules have their own routes; see `/api-docs` for the full list.
 
 ### Assets
 
@@ -284,7 +306,7 @@ All endpoints are served under `/api`.
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/audit-logs` | Full audit history |
-| `POST` | `/api/audit/logout` | Record a sign-out |
+| `POST` | `/api/audit/logout` | Record a sign-out for the signed-in user |
 | `GET` | `/api/audit/assets/:tag` | History for one asset |
 | `GET` | `/api/audit/user/:email` | History for one user |
 
@@ -341,8 +363,11 @@ Authorization is enforced on the server for every protected operation.
 
 | Role | Capabilities |
 | --- | --- |
+| `Viewer` | Read-only: can view every inventory screen and submit a spare request, but cannot change assets, licences, storage or spare stock. New self-service accounts start as Viewer (inactive until approved) |
+| `Procurement` | Purchase request log and requests for quotation only; every other API answers 403 |
 | `IT Support` | Add, edit, assign, and update assets; run imports and exports |
 | `IT Manager` | Everything above, plus approve accounts and view the full audit trail |
+| `IT Administrator` | Same asset rights as IT Manager; may award RFQs and receive reports |
 | `Super Admin` | Everything above, plus user and role administration |
 
 No role can alter or delete an audit record — including `Super Admin`. That restriction is deliberate, and it is what allows the trail to be trusted.
@@ -379,7 +404,9 @@ ITAssetManagement/
 │           ├── hooks/                  # useAuth
 │           ├── lib/                    # exportCsv
 │           └── pages/                  # Dashboard, Assets, Assignments, AuditLogs, Login
-├── docs/                               # requirements, architecture, UAT
+├── database/                           # hand-run SQL, incl. production-hardening.sql
+├── deploy/                             # backup scripts (Windows, Linux) and the Linux service unit
+├── docs/                               # requirements, architecture, UAT, deployment
 ├── .github/workflows/                  # CI pipeline
 ├── CLAUDE.md                           # architecture rules and quality bar
 └── README.md
@@ -421,9 +448,9 @@ main                production-ready
 | Excel and CSV import wizard | Column mapping, validation report, and a dry-run preview before commit |
 | Asset image upload | Drag-and-drop with preview, bound to the asset record; storage adapter already scoped in `infrastructure` |
 | PDF report generation | Printable warranty and inventory reports with the company logo |
-| Licence and warranty modules | Dedicated registers with seat usage and renewal tracking |
-| Smart search and voice search | Web Speech API integration over the existing search index |
-| AI assistant | Natural-language queries answered strictly from live records, with citations back to the underlying rows |
+| Smart search | Search across all modules from one box (voice search is already available) |
+| AI assistant | The current assistant answers from a built-in knowledge list; next step is answering strictly from live records, with citations back to the underlying rows |
+| Missing migration | `purchase_requests` is used by procurement, RFQ and receiving but has no Knex migration yet |
 
 Each item is designed to slot into the existing layers without disturbing the working system.
 

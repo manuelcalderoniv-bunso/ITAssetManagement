@@ -1,6 +1,9 @@
 import type { Knex } from "knex";
 
 export async function up(knex: Knex): Promise<void> {
+  // Databases built before the migrations existed already have this table: keep it as it is.
+  if (await knex.schema.hasTable("assets")) return;
+
   await knex.raw(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
   await knex.raw(`CREATE EXTENSION IF NOT EXISTS citext`);
 
@@ -46,6 +49,11 @@ export async function up(knex: Knex): Promise<void> {
 }
 
 export async function down(knex: Knex): Promise<void> {
+  // Never drop the asset register by rolling back.
+  if (await knex.schema.hasTable("assets")) {
+    const row = await knex("assets").count({ n: "*" }).first();
+    if (Number(row?.n) > 0) throw new Error("Refusing to drop the assets table: it holds data.");
+  }
   await knex.schema.dropTableIfExists("assets");
   await knex.raw(`DROP TYPE IF EXISTS asset_status`);
   await knex.raw(`DROP TYPE IF EXISTS asset_category`);
