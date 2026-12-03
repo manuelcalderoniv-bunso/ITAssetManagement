@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { AuthService } from "../../application/services/AuthService";
+import { AuthService, REGISTRATION_MESSAGES } from "../../application/services/AuthService";
 import { AuthRequest } from "../middlewares/authMiddleware";
 
 export class AuthController {
@@ -14,14 +14,21 @@ export class AuthController {
           error: { code: "VALIDATION_ERROR", message: "Email and password are required" },
         });
       }
-      const result = await this.authService.login({ email, password });
+      const result = await this.authService.login({ email, password }, req.ip ?? null);
       return res.status(200).json(result);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Login failed";
-      const pending = message.includes("pending approval");
+      const raw = error instanceof Error ? error.message : "";
+      const pending = raw.includes("pending approval");
+      if (!pending && raw !== "Invalid email or password") {
+        console.error("Login failed:", error);
+        return res.status(500).json({
+          success: false,
+          error: { code: "INTERNAL_ERROR", message: "Sign-in is not available right now" },
+        });
+      }
       return res.status(pending ? 403 : 401).json({
         success: false,
-        error: { code: pending ? "PENDING_APPROVAL" : "INVALID_CREDENTIALS", message },
+        error: { code: pending ? "PENDING_APPROVAL" : "INVALID_CREDENTIALS", message: raw },
       });
     }
   }
@@ -35,19 +42,24 @@ export class AuthController {
           error: { code: "VALIDATION_ERROR", message: "Full name, email, and password are required" },
         });
       }
-      const user = await this.authService.register({ fullName, email, password, departmentId });
+      const user = await this.authService.register({ fullName, email, password, departmentId }, req.ip ?? null);
       return res.status(201).json({
         success: true,
         user,
         message: "Account created. Wait for approval by an IT Manager or Admin.",
       });
     } catch (error) {
-      return res.status(400).json({
+      const raw = error instanceof Error ? error.message : "";
+      if (!REGISTRATION_MESSAGES.includes(raw)) {
+        console.error("Registration failed:", error);
+        return res.status(500).json({
+          success: false,
+          error: { code: "INTERNAL_ERROR", message: "Registration failed" },
+        });
+      }
+      return res.status(raw === "Email is already registered" ? 409 : 400).json({
         success: false,
-        error: {
-          code: "REGISTRATION_FAILED",
-          message: error instanceof Error ? error.message : "Registration failed",
-        },
+        error: { code: "REGISTRATION_FAILED", message: raw },
       });
     }
   }

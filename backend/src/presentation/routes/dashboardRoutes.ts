@@ -3,8 +3,10 @@ import { DashboardController } from "../controllers/DashboardController";
 import { GetDashboardStats } from "../../application/services/TempDashboardStats";
 import { GetRecentActivities } from "../../application/services/GetRecentActivities";
 import { db } from "../../infrastructure/database/db";
+import { authMiddleware } from "../middlewares/authMiddleware";
 
 const router = Router();
+router.use("/dashboard", authMiddleware);
 
 const dashboardController = new DashboardController(
   new GetDashboardStats(),
@@ -28,7 +30,7 @@ router.get("/dashboard/assignment-history", async (_req, res) => {
     console.error("ASSIGNMENT HISTORY ERROR:", error);
     return res.status(500).json({
       success: false,
-      message: error instanceof Error ? error.message : "Unknown error",
+      error: { code: "QUERY_FAILED", message: "Could not load assignment history" },
     });
   }
 });

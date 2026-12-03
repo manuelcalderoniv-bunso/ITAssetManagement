@@ -8,9 +8,12 @@
   },
   "scripts": {
     "dev": "nodemon src/server.ts",
-    "start": "ts-node src/server.ts",
+    "start": "node dist/src/server.js",
     "build": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:unit": "vitest run tests/productionConfig.test.ts tests/routeAuth.test.ts tests/procurementScope.test.ts tests/procurementAccess.test.ts",
+    "start:dev": "ts-node src/server.ts",
+    "migrate": "knex --knexfile knexfile.ts migrate:latest"
   },
   "keywords": [],
   "author": "",
@@ -23,9 +26,7 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "knex": "^3.3.0",
-    "mysql2": "^3.24.4",
     "pg": "^8.23.0",
-    "react-icons": "^5.7.0",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   },

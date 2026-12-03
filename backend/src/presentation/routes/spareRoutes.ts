@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
 import { db } from "../../infrastructure/database/db";
-import { authMiddleware } from "../middlewares/authMiddleware";
+import { authMiddleware, writesNeedRole, IT_ROLES } from "../middlewares/authMiddleware";
 import { CreateAuditLog } from "../../application/services/CreateAuditLog";
 
 /**
@@ -14,11 +14,13 @@ import { CreateAuditLog } from "../../application/services/CreateAuditLog";
  *    requesting department, so it lands in the right inventory.
  *
  * Own router: the asset entity / repository / controller are not touched.
- * Reads are open (same as /assets for now); every write needs a login.
+ * Every route needs a login.
  * Audit actions stay within Create / Edit / Delete.
  */
 
 const router = Router();
+// Anyone signed in may ask for a spare; IT handles stock, approval, cancelling and issue.
+router.use(["/spare", "/dashboard/asset-extras"], authMiddleware, writesNeedRole(IT_ROLES, [["POST", /^\/api\/spare\/requests$/]]));
 const audit = new CreateAuditLog();
 
 /** Does this kind of request need an approver before it can be issued? */

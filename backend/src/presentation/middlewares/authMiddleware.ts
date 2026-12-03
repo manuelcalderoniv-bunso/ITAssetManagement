@@ -69,3 +69,19 @@ export function requireRole(...roles: string[]) {
     next();
   };
 }
+
+/** Roles that may change inventory data (assets, licences, storage, spare). Viewer and Procurement only read. */
+export const IT_ROLES = ["Super Admin", "IT Administrator", "IT Manager", "IT Support"];
+
+/**
+ * Lets every signed-in user read (GET), but only the given roles change anything.
+ * Mount after authMiddleware. `open` lists "METHOD /path" pairs any signed-in user may still call.
+ */
+export function writesNeedRole(roles: string[], open: Array<[string, RegExp]> = []) {
+  const check = requireRole(...roles);
+  return (req: AuthRequest, res: Response, next: NextFunction): Response | void => {
+    if (req.method === "GET" || req.method === "HEAD") return next();
+    if (open.some(([method, path]) => method === req.method && path.test(req.originalUrl.split("?")[0]))) return next();
+    return check(req, res, next);
+  };
+}

@@ -1,7 +1,7 @@
-import { AssignAsset } from "../../application/services/AssignAsset";
-import { authMiddleware } from "../middlewares/authMiddleware";
 import { Router } from "express";
+import { authMiddleware, requireRole, IT_ROLES } from "../middlewares/authMiddleware";
 import { AssetController } from "../controllers/AssetController";
+import { AssignAsset } from "../../application/services/AssignAsset";
 import { CreateAsset } from "../../application/services/CreateAsset";
 import { GetAssets } from "../../application/services/GetAssets";
 import { GetAssetByTag } from "../../application/services/GetAssetByTag";
@@ -9,26 +9,24 @@ import { UpdateAsset } from "../../application/services/UpdateAsset";
 import { DeleteAsset } from "../../application/services/DeleteAsset";
 import { KnexAssetRepository } from "../../infrastructure/repositories/KnexAssetRepository";
 
-console.log("assetRoutes loaded");
+/** Roles that may create, edit, assign or delete assets. Every signed-in role may read them. */
+export const ASSET_WRITE_ROLES = IT_ROLES;
 
 const router = Router();
 
 const assetRepository = new KnexAssetRepository();
 
-const createAsset = new CreateAsset(assetRepository);
-const getAssets = new GetAssets(assetRepository);
-const getAssetByTag = new GetAssetByTag(assetRepository);
-const updateAsset = new UpdateAsset(assetRepository);
-const deleteAsset = new DeleteAsset(assetRepository);
-const assignAsset = new AssignAsset();
 const assetController = new AssetController(
-  createAsset,
-  getAssets,
-  getAssetByTag,
-  updateAsset,
-  deleteAsset,
-  assignAsset,
+  new CreateAsset(assetRepository),
+  new GetAssets(assetRepository),
+  new GetAssetByTag(assetRepository),
+  new UpdateAsset(assetRepository),
+  new DeleteAsset(assetRepository),
+  new AssignAsset(),
 );
+
+router.use("/assets", authMiddleware);
+const canWrite = requireRole(...ASSET_WRITE_ROLES);
 
 /**
  * @swagger
@@ -38,13 +36,7 @@ const assetController = new AssetController(
  *     tags:
  *       - Assets
  */
-router.get(
-  "/assets",
-    (req, res) => {
-    console.log("ASSETS ROUTE HIT");  
-    return assetController.getAll(req, res);
-  }
-);
+router.get("/assets", (req, res) => assetController.getAll(req, res));
 
 /**
  * @swagger
@@ -54,12 +46,7 @@ router.get(
  *     tags:
  *       - Assets
  */
-router.post(
-  "/assets",
-  (req, res) => {
-    return assetController.create(req, res);
-  }
-);
+router.post("/assets", canWrite, (req, res) => assetController.create(req, res));
 
 /**
  * @swagger
@@ -69,12 +56,8 @@ router.post(
  *     tags:
  *       - Assets
  */
-router.get(
-  "/assets/tag/:tag",
-  (req, res) => {
-    return assetController.getByTag(req, res);
-  }
-);
+router.get("/assets/tag/:tag", (req, res) => assetController.getByTag(req, res));
+
 /**
  * @swagger
  * /api/assets/{tag}:
@@ -83,12 +66,17 @@ router.get(
  *     tags:
  *       - Assets
  */
-router.put(
-  "/assets/:tag",
-  (req, res) => {
-    return assetController.update(req, res);
-  }
-);
+router.put("/assets/:tag", canWrite, (req, res) => assetController.update(req, res));
+
+/**
+ * @swagger
+ * /api/assets/{tag}/assign:
+ *   post:
+ *     summary: Assign asset to an employee
+ *     tags:
+ *       - Assets
+ */
+router.post("/assets/:tag/assign", canWrite, (req, res) => assetController.assign(req, res));
 
 /**
  * @swagger
@@ -98,28 +86,6 @@ router.put(
  *     tags:
  *       - Assets
  */
-router.post(
-  "/assets/:tag/assign",
-  authMiddleware,
-  (req, res) => {
-    return assetController.assign(
-      req,
-      res
-    );
-  }
-);
-/**
-* @swagger
-* /api/assets/{tag}:
-* delete:
-* summary: Delete asset
-* tags:
-* - Assets
-*/
-router.delete(
-  "/assets/:tag",
-  (req, res) => {
-    return assetController.delete(req, res);
-  }
-);
+router.delete("/assets/:tag", canWrite, (req, res) => assetController.delete(req, res));
+
 export default router;

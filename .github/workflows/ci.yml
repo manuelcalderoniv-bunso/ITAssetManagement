@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - main
+      - development/wip
 
   pull_request:
     branches:
       - main
+      - development/wip
 
 jobs:
   backend:
@@ -22,10 +24,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
-      - run: npm install
+      - run: npm ci
       - run: npm run build
+      # Unit and access tests (no database needed). The integration tests in
+      # tests/receiving.test.ts and tests/rfq.test.ts need TEST_DB_NAME: run them locally.
+      - run: npm run test:unit
 
   frontend:
     runs-on: ubuntu-latest
@@ -39,7 +44,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
-      - run: npm install
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:ci
       - run: npm run build

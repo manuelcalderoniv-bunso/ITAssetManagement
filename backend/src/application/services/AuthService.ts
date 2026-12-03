@@ -14,17 +14,30 @@ export interface RegisterRequest {
   departmentId?: number | null;
 }
 
+/** New self-service accounts start inactive and with the least access; an admin raises the role. */
+export const NEW_ACCOUNT_ROLE = "Viewer";
+
+/** Messages that are safe to show the person signing up. Anything else becomes a generic message. */
+export const REGISTRATION_MESSAGES = [
+  "Email is already registered",
+  "Password must be at least 8 characters",
+  "Password is too long",
+  "Enter a valid email address",
+  "Full name is too long",
+];
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Compared against when the email is unknown, so both cases take the same time.
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
+
 export class AuthService {
-  async login({ email, password }: LoginRequest) {
-    const user = await db("users").where({ email }).first();
+  async login({ email, password }: LoginRequest, ip: string | null = null) {
+    const user = await db("users").whereRaw("lower(email) = lower(?)", [String(email).trim()]).first();
 
-    // Same message for unknown user and wrong password — do not leak which.
-    if (!user) {
-      throw new Error("Invalid email or password");
-    }
-
-    const ok = await bcrypt.compare(password, user.password);
-    if (!ok) {
+    // Same message (and the same time) for unknown user and wrong password — do not leak which.
+    const ok = await bcrypt.compare(String(password), user?.password ?? DUMMY_HASH);
+    if (!user || !ok) {
       throw new Error("Invalid email or password");
     }
 
@@ -47,7 +60,7 @@ export class AuthService {
       table_name: "users",
       record_id: user.email,
       new_value: JSON.stringify({ role: user.role }),
-      ip_address: null,
+      ip_address: ip,
     });
 
     return {
@@ -61,24 +74,28 @@ export class AuthService {
     };
   }
 
-  async register({ fullName, email, password, departmentId }: RegisterRequest) {
-    const existing = await db("users").where({ email }).first();
+  async register({ fullName, email, password, departmentId }: RegisterRequest, ip: string | null = null) {
+    email = String(email).trim();
+    fullName = String(fullName).trim();
+    password = String(password);
+    if (!EMAIL_RE.test(email) || email.length > 255) throw new Error("Enter a valid email address");
+    if (fullName.length > 160) throw new Error("Full name is too long");
+    if (password.length < 8) throw new Error("Password must be at least 8 characters");
+    if (password.length > 72) throw new Error("Password is too long"); // bcrypt ignores anything past 72 bytes
+
+    const existing = await db("users").whereRaw("lower(email) = lower(?)", [email]).first();
     if (existing) {
       throw new Error("Email is already registered");
     }
 
-    if (password.length < 8) {
-      throw new Error("Password must be at least 8 characters");
-    }
-
-    const hash = await bcrypt.hash(password, 10);
+    const hash = await bcrypt.hash(password, 12);
 
     const [row] = await db("users")
       .insert({
         full_name: fullName,
         email,
         password: hash,
-        role: "IT_STAFF",
+        role: NEW_ACCOUNT_ROLE,
         department_id: departmentId ?? null,
         is_active: false,
       })
@@ -89,8 +106,8 @@ export class AuthService {
       action: "Create",
       table_name: "users",
       record_id: email,
-      new_value: JSON.stringify({ full_name: fullName, role: "IT_STAFF" }),
-      ip_address: null,
+      new_value: JSON.stringify({ full_name: fullName, role: NEW_ACCOUNT_ROLE }),
+      ip_address: ip,
     });
 
     return row;

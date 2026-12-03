@@ -1,4 +1,7 @@
-const API = "http://localhost:3000/api";
+// Same-origin "/api" by default: in production the backend serves this app, and in development
+// Vite forwards /api to the backend (vite.config.js). VITE_API_URL is only for a separate API host.
+const configured = String(import.meta.env.VITE_API_URL ?? "").trim();
+const API = /^(https?:\/\/|\/)/.test(configured) ? configured.replace(/\/$/, "") : "/api";
 /** Unwraps every response shape the backend uses:
  *  [ ... ]                       → as-is
  *  { success, data: [...] }      → data
